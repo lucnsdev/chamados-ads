@@ -1,63 +1,118 @@
-# Chamados ADS
+# API de Chamados
 
-Este repositório é utilizado apenas como resposta as atividades da disciplina de Programação para Web do curso de ADS, da UFCA.
+API REST desenvolvida com **Flask**, **Flasgger (Swagger)** e **SQLite** para gerenciamento de chamados, elaborada no contexto da disciplina de Programação para Web (ADS0021) do curso de ADS da UFCA.
 
-## 1. Nome completo do estudante.
-Lucas do Nascimento Souza<br>
-2023011395
+## Autor
 
-## 2. Objetivo do projeto.
-Este projeto tem como objetivo aplicar na prática os conceitos aprendidos em aula sobre como desenvolver um simples sistema de backend usando python com o framework flask.
+* **Estudante:** Lucas do Nascimento Souza (2023011395)
 
-## 3. Como instalar as dependências com uv sync --locked.
-Estas etapas é opcional, mas recomendada.
-### 3.1. Criando o Ambiente Virtual (`.venv`)
-Antes de instalar as dependências, é recomendado isolar o ambiente do projeto. Na raiz do diretório (`chamados-ads`), crie o ambiente virtual utilizando o `uv` (que identificará automaticamente a exigência do **Python 3.14+** definida no `pyproject.toml`):
+## Requisitos
 
+* **Python 3.14+** (conforme configurado no `pyproject.toml`)
+* **`uv`** instalado para gerenciamento de ambiente virtual e dependências
+* Arquivo `apidocs/apispec_1.json` presente no repositório (carregado na inicialização da aplicação)
+
+## Passo a passo após clonar o repositório
+
+### 1. Criar o arquivo `schema.sql` manualmente
+
+O comando `init-db` lê o arquivo `schema.sql` localizado no mesmo diretório de `database.py`. Antes de inicializar o banco de dados, crie manualmente o arquivo `schema.sql` na raiz do projeto com o seguinte conteúdo:
+
+```sql
+CREATE TABLE IF NOT EXISTS chamados (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    titulo TEXT NOT NULL,
+    descricao TEXT NOT NULL,
+    solicitante TEXT NOT NULL,
+    prioridade TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'aberto'
+);
 ```
+
+### 2. Instalar as dependências com `uv`
+
+Na raiz do projeto, crie o ambiente virtual e instale as dependências exatamente conforme definidas no `uv.lock`:
+
+```bash
 uv venv
-```
-(Caso prefira utilizar o módulo nativo do Python, execute ```python -m venv .venv```.)
-### 3.2. Ativando o Ambiente Virtual
-- Linux / macOS:
-  ```
-  source .venv/bin/activate
-  ```
-- Windows (PowerShell):
-  ```
-  .venv\Scripts\Activate.ps1
-  ```
-- Windows (Prompt de Comando / CMD):
-  ```
-  .venv\Scripts\activate.bat
-  ```
-(Quando ativado com sucesso, o nome (.venv) aparecerá no início da linha do seu terminal.)
-
-O projeto utiliza o gerenciador de pacotes `uv` e exige **Python 3.14** ou superior. Para criar o ambiente virtual e instalar as dependências exatamente conforme definidas no arquivo `uv.lock`, execute o comando abaixo na raiz do projeto:
-
-```
 uv sync --locked
 ```
-O próprio comando ```uv sync --locked``` também é capaz de criar a pasta .venv automaticamente caso ela ainda não exista, mas seguir os passos 3.1 e 3.2 garante que o terminal já esteja apontando para o interpretador isolado correto.
 
-## 4. Como executar a aplicação.
-Com as dependências instaladas, inicie o servidor local do Flask utilizando o ambiente gerenciado pelo uv.
+*(Opcional)* Caso deseje ativar o ambiente virtual manualmente no terminal:
 
+* **Linux / macOS:**
+  ```bash
+  source .venv/bin/activate
+  ```
+* **Windows (PowerShell):**
+  ```powershell
+  .venv\Scripts\Activate.ps1
+  ```
+* **Windows (CMD):**
+  ```cmd
+  .venv\Scripts\activate.bat
+  ```
+
+### 3. Inicializar o banco de dados
+
+Execute o comando CLI registrado em `database.py` para criar o arquivo SQLite (`instance/chamados.sqlite`) e suas tabelas:
+
+```bash
+uv run flask --app app init-db
 ```
-uv run flask run
+
+### 4. Iniciar a API
+
+Com o banco inicializado, inicie o servidor local do Flask:
+
+```bash
+uv run flask --app app run
 ```
 
-(Caso já tenha ativado o ambiente virtual .venv manualmente, você pode executar diretamente ```flask run```.)
+*(Caso tenha ativado o `.venv` manualmente, você também pode executar apenas `flask --app app run`.)*
 
-Por padrão, a aplicação será iniciada no endereço http://127.0.0.1:5000
+Por padrão, a aplicação será iniciada em: `http://127.0.0.1:5000`
 
-## 5. Como acessar a rota inicial e qual resposta esperar.
-Acesso à Rota Inicial e Resposta Esperada
-Para testar se a aplicação está operando corretamente, acesse a rota raiz (GET /) através do seu navegador, Postman/Insomnia ou via terminal com curl:
+## Documentação Swagger
 
-```curl``` [http://127.0.0.1:5000/](http://127.0.0.1:5000/)
+A interface interativa da documentação (Flasgger) pode ser acessada pelo navegador em:
 
-## 6. A documentação.
-Todas as informações sobre as rotas, dados e metodos podem ser acessadas na documentação pelo Swagger acessando [http://127.0.0.1:5000/apidocs/](http://127.0.0.1:5000/apidocs/)
-<img width="1521" height="902" alt="image" src="https://github.com/user-attachments/assets/22c627cd-cb39-4d7b-a655-22324caf5f63" />
+* **Swagger UI:** `http://127.0.0.1:5000/apidocs/`
 
+## Endpoints disponíveis
+
+* `GET /` — Verifica se a API está em funcionamento.
+* `GET /chamados` — Lista todos os chamados cadastrados.
+* `GET /chamados/<int:chamado_id>` — Consulta um chamado específico pelo `id`.
+* `POST /chamados` — Cadastra um novo chamado.
+* `PUT /chamados/<int:chamado_id>` — Atualiza os dados de um chamado existente pelo `id`.
+* `DELETE /chamados/<int:chamado_id>` — Remove um chamado pelo `id`.
+
+## Exemplos de JSON
+
+### Cadastro (`POST /chamados`)
+
+O `id` é gerado automaticamente e o `status` recebe o valor padrão `'aberto'` no banco de dados:
+
+```json
+{
+  "titulo": "Problema ao acessar o sistema",
+  "descricao": "O usuário não consegue realizar o login.",
+  "solicitante": "Maria Silva",
+  "prioridade": "alta"
+}
+```
+
+### Atualização (`PUT /chamados/<int:chamado_id>`)
+
+Informe o ID do chamado na URL (ex.: `/chamados/1`) e envie os dados no corpo da requisição:
+
+```json
+{
+  "titulo": "Falha na conexão",
+  "descricao": "A conexão com o servidor é interrompida.",
+  "solicitante": "Maria Silva",
+  "prioridade": "média",
+  "status": "em andamento"
+}
+```
